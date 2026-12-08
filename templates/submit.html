@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% from "macros.html" import csrf, channel_select, image_input with context %}
+{% block content %}<h1>{{ item.name }}</h1><p>{{ item.description }}</p><p><a href="{{ url_for('status',aid=item.id) }}">查询我的晒单状态</a></p>
+{% if active(item) %}<section class="panel"><h2>提交晒单</h2><form method="post" enctype="multipart/form-data">{{ csrf() }}
+<div class="grid">{{ channel_select(channels) }}<label>订单号<input name="order_no" value="{{ request.form.order_no or '' }}" maxlength="100" required></label></div>
+<h3>购买明细</h3><div class="grid">{% for v in variants %}<label>{{ v.name }} · ¥{{ v.unit_price|money }}<input type="number" name="qty_{{ v.id }}" data-price="{{ v.unit_price }}" min="0" max="10000" step="1" value="{{ request.form.get('qty_' ~ v.id, '0') }}"></label>{% endfor %}</div>
+<div class="grid"><label>应付金额<input data-total value="¥0.00" readonly></label><label>订单实付金额（元）<input type="number" name="paid" min="0" max="99999999" step=".01" value="{{ request.form.paid or '' }}" required></label></div>
+{{ image_input(true) }}<div class="grid"><label>微博名（选填）<input name="weibo_name" maxlength="100" value="{{ request.form.weibo_name or '' }}"></label>
+<label>验证码：{{ question }} 等于多少？<input name="captcha" inputmode="numeric" required></label></div>
+<button>提交审核</button></form></section>{% else %}<p class="notice">当前不在晒单时间内。</p>{% endif %}{% endblock %}

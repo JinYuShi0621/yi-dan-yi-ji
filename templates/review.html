@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% from "macros.html" import csrf with context %}
+{% block content %}<p><a href="{{ url_for('queue',aid=item.id) }}">返回审核队列</a></p><h1>晒单 #{{ record.id }}</h1>
+<section class="panel"><p><span class="badge">{{ record.status }}</span> {{ record.anomaly_codes }}</p>
+<p>{{ record.channel }} · 订单号 {{ record.order_no }}</p><p>应付 ¥{{ record.expected_amount|money }} · 实付 ¥{{ record.paid_amount|money }}</p>
+<div class="actions">{% for f in evidence %}{% if f.deleted_at %}<span>{{ f.kind }}凭证已清理</span>{% else %}<a href="{{ url_for('evidence',fid=f.id) }}" target="_blank" rel="noopener">{{ f.kind }}凭证 #{{ f.id }}</a>{% endif %}{% endfor %}</div>
+{% if appeal %}<p>原驳回原因：{{ appeal.original_opinion }}</p><p>申诉理由：{{ appeal.reason }}</p>{% endif %}</section>
+{% if record.status in pending or (record.status == '申诉中' and appeal and appeal.original_reviewer != g.user.id) %}
+<section class="panel"><h2>处理决定</h2><form method="post">{{ csrf() }}<input type="hidden" name="version" value="{{ record.version }}">
+{% if record.status in pending %}<div class="grid">{% for v in variants %}<label>{{ v.name }}<input name="qty_{{ v.id }}" type="number" min="0" max="10000" value="{{ counts.get(v.id,0) }}"></label>{% endfor %}
+<label>审核确认实付（元）<input name="paid" type="number" min="0" max="99999999" step=".01" value="{{ record.paid_amount|money }}"></label></div>
+{% else %}<p>{% for v in variants if counts.get(v.id) %}{{ v.name }} × {{ counts[v.id] }}　{% endfor %}</p>{% endif %}
+<label>审核意见<textarea name="opinion" maxlength="1000" {% if record.status == '申诉中' %}required{% endif %}></textarea></label><p><small>驳回、要求补充材料和申诉复核均须填写意见。</small></p>
+<div class="actions">{% for label in (('通过','驳回','要求补充') if record.status in pending else ('改判通过','维持驳回')) %}<button name="result" value="{{ label }}">{{ label }}</button>{% endfor %}</div></form></section>
+{% elif record.status == '申诉中' %}<p class="notice">请由其他审核员复核这条申诉。</p>{% endif %}
+<section class="panel"><h2>审核记录</h2><ul>{% for r in history %}<li>{{ r.reviewed_at|replace('T',' ') }} · {{ r.display_name }} · {{ r.result }}{% if r.opinion %} · {{ r.opinion }}{% endif %}</li>{% else %}<li>暂无审核记录。</li>{% endfor %}</ul></section>{% endblock %}

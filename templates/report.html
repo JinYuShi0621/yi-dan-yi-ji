@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}<h1>活动统计</h1><p>{{ item.name }}</p>
+<section class="panel"><form method="get"><div class="grid">
+<label>渠道<select name="channel"><option value="">全部渠道</option>{% for c in channels %}<option value="{{ c.id }}" {% if filters.channel == c.id|string %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></label>
+<label>分组<select name="group">{% for id,label in [('variant','按款式'),('channel','按渠道'),('hour','按小时'),('day','按天')] %}<option value="{{ id }}" {% if group == id %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+<label>提交起始时间<input name="from" type="datetime-local" value="{{ filters['from'] }}"></label><label>提交结束时间<input name="to" type="datetime-local" value="{{ filters['to'] }}"></label></div>
+<div class="actions"><button>应用筛选</button><button class="secondary" name="export" value="1">导出 Excel</button></div></form></section>
+<div class="stats"><article><span>有效订单</span><strong>{{ orders }} 单</strong></article><article><span>购买件数</span><strong>{{ pieces }} 件</strong></article><article><span>审核确认实付</span><strong>¥{{ total|money }}</strong></article></div>
+<section class="panel"><h2>审核进度</h2><div class="actions">{% for name,count in counts.items() %}<span class="badge">{{ name }} {{ count }}</span>{% endfor %}</div></section>
+<h2>分组统计</h2>{% if group == 'variant' %}<p>款式金额为分摊实付。混款订单会出现在多个款式行。</p>{% endif %}
+<div class="table"><table><thead><tr><th>分组</th><th>订单数</th><th>件数</th><th>金额（元）</th></tr></thead><tbody>{% for name,values in groups.items() %}<tr><td>{{ name }}</td><td>{{ values[0] }}</td><td><meter min="0" max="{{ peak }}" value="{{ values[1] }}" aria-label="购买件数"></meter> {{ values[1] }}</td><td>{{ values[2]|money }}</td></tr>{% else %}<tr><td colspan="4">暂无有效数据。</td></tr>{% endfor %}</tbody></table></div>
+<h2>已通过明细</h2><div class="table"><table><thead><tr><th>订单尾号</th><th>渠道</th><th>提交时间</th><th>款式</th><th>件数</th><th>实付（元）</th></tr></thead><tbody>{% for r in detail %}<tr>{% for cell in r[:-1] %}<td>{{ cell }}</td>{% endfor %}<td>{{ r[-1]|money }}</td></tr>{% else %}<tr><td colspan="6">暂无有效数据。</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

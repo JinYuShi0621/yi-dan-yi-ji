@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% from "macros.html" import csrf with context %}
+{% block content %}<h1>{{ item.name if item else '新建晒单活动' }}</h1>
+{% if item %}<p class="actions"><a href="{{ url_for('submit',aid=item.id) }}">打开晒单链接</a><a href="{{ url_for('status',aid=item.id) }}">查询入口</a><a href="{{ url_for('report',aid=item.id) }}">统计报表</a></p>{% endif %}
+<section class="panel"><h2>活动设置</h2><form method="post">{{ csrf() }}
+<label>活动名称<input name="name" value="{{ item.name if item else '' }}" required {% if locked %}disabled{% endif %}></label>
+<label>活动说明<textarea name="description">{{ item.description if item else '' }}</textarea></label>
+<div class="grid"><label>开始时间（电脑本地时间）<input type="datetime-local" name="start_at" value="{{ item.start_at[:16] if item else '' }}" required {% if locked %}disabled{% endif %}></label>
+<label>结束时间<input type="datetime-local" name="end_at" value="{{ item.end_at[:16] if item else '' }}" required></label>
+<label>购买渠道<textarea name="channels" rows="4" required {% if locked %}disabled{% endif %}>{% for c in channels %}{{ c.name }}|{{ c.shop_type }}{{ '\n' if not loop.last else '' }}{% endfor %}</textarea><small>每行写“渠道名|自营”或“渠道名|第三方”。</small></label>
+<label>商品款式<textarea name="variants" rows="4" required {% if locked %}disabled{% endif %}>{% for v in variants %}{{ v.name }}|{{ v.unit_price|money }}{{ '\n' if not loop.last else '' }}{% endfor %}</textarea><small>每行写“款式名|单价”，单价以元为单位。</small></label></div>
+<div class="grid"><label>实付下限（应付的百分比）<input type="number" name="min_percent" min="0" max="1000" value="{{ item.min_percent if item else 100 }}" required {% if locked %}disabled{% endif %}></label>
+<label>实付上限（应付的百分比）<input type="number" name="max_percent" min="0" max="1000" value="{{ item.max_percent if item else 100 }}" required {% if locked %}disabled{% endif %}></label>
+<label>单笔件数上限<input type="number" name="max_qty" min="1" max="10000" value="{{ item.max_qty if item else 5 }}" required {% if locked %}disabled{% endif %}></label></div>
+<p><small>实付区间为 100%–100% 时，要求金额与应付一致。</small></p><button name="action" value="save">保存活动</button></form></section>
+{% if item %}<section class="panel"><h2>分配审核员</h2><form method="post">{{ csrf() }}<div class="actions">{% for u in reviewers %}<label class="check"><input type="checkbox" name="reviewers" value="{{ u.id }}" {% if u.id in selected %}checked{% endif %}>{{ u.display_name }}</label>{% else %}<p>请先由系统管理员创建审核员账号。</p>{% endfor %}</div><button name="action" value="assign">保存分配</button></form></section>
+{% if active(item) %}<form method="post">{{ csrf() }}<button class="secondary" name="action" value="close" data-confirm="提前结束后将停止收单。确认结束？">提前结束活动</button></form>{% endif %}{% endif %}{% endblock %}

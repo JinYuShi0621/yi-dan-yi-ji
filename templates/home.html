@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero"><h1>代言产品晒单核验与统计</h1><p>提交订单凭证，查询审核进度。</p></section>
+{% if g.user %}
+<section class="panel"><h2>后台工作台</h2>
+{% if g.user.role == 'admin' %}<a class="button" href="{{ url_for('accounts') }}">管理后台账号</a>
+{% elif g.user.role == 'manager' %}<a class="button" href="{{ url_for('manage') }}">新建活动</a>
+<div class="grid">{% for a in staff_list if a.owner_id == g.user.id %}<article><h3>{{ a.name }}</h3><div class="actions"><a href="{{ url_for('manage',aid=a.id) }}">活动设置</a><a href="{{ url_for('report',aid=a.id) }}">统计报表</a></div></article>{% endfor %}</div>
+{% else %}<div class="grid">{% for a in staff_list if a.id in reviewer_activities %}<article><h3>{{ a.name }}</h3><a href="{{ url_for('queue',aid=a.id) }}">打开审核队列</a></article>{% else %}<p>暂无已分配的活动。</p>{% endfor %}</div>{% endif %}
+</section>{% endif %}
+<h2>开放中的活动</h2><div class="grid">{% for a in activities %}<article><h3>{{ a.name }}</h3><p>{{ a.description }}</p><div class="actions"><a class="button" href="{{ url_for('submit',aid=a.id) }}">提交晒单</a><a href="{{ url_for('status',aid=a.id) }}">查询状态</a></div></article>{% else %}<p>当前没有开放活动。已有订单可使用原活动的查询链接。</p>{% endfor %}</div>
+{% endblock %}

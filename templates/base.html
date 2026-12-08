@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{% block title %}一单一计{% endblock %}</title><link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}"></head>
+<body><header><nav><a class="brand" href="{{ url_for('home') }}">一单一计</a><div class="actions">
+{% if g.user %}<span>{{ g.user.display_name }} · {{ roles[g.user.role] }}</span><form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button class="secondary">退出</button></form>
+{% else %}<a class="secondary" href="{{ url_for('login') }}">后台登录</a>{% endif %}
+</div></nav></header>
+<main>{% for msg in get_flashed_messages() %}<p class="notice" role="status">{{ msg }}</p>{% endfor %}{% block content %}{% endblock %}</main>
+<script src="{{ url_for('static',filename='order.js') }}" defer></script></body></html>

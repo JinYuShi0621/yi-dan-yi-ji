@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% block content %}<section class="panel narrow"><p class="badge">{{ status }}</p><h1>晒单已收到</h1><p>请保存下面的修改凭证。需要补充材料或申诉时使用。</p><p><code id="access-token">{{ token }}</code></p><p><a class="button" href="{{ url_for('status',aid=item.id) }}">查询审核状态</a></p></section>{% endblock %}

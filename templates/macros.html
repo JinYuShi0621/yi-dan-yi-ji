@@ -1,0 +1,3 @@
+{% macro csrf() %}<input type="hidden" name="csrf" value="{{ session.csrf }}">{% endmacro %}
+{% macro channel_select(channels) %}<label>购买渠道<select name="channel_id" required><option value="">请选择</option>{% for c in channels %}<option value="{{ c.id }}"{% if request.form.channel_id == c.id|string %} selected{% endif %}>{{ c.name }} · {{ c.shop_type }}</option>{% endfor %}</select></label>{% endmacro %}
+{% macro image_input(required=false) %}<label>订单凭证<input type="file" name="evidence" accept="image/jpeg,image/png"{% if required %} required{% endif %}><small>JPG 或 PNG，单张最多 10 MB。请保留用于审核的订单号、商品数量和金额。</small></label>{% endmacro %}

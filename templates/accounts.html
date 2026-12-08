@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% from "macros.html" import csrf with context %}
+{% block content %}<h1>后台账号</h1><section class="panel"><h2>创建账号</h2><form method="post">{{ csrf() }}
+<div class="grid"><label>登录名<input name="login_name" required maxlength="64"></label><label>显示名称<input name="display_name" required maxlength="100"></label><label>密码<input type="password" name="password" required minlength="8" maxlength="128"></label><label>角色<select name="role">{% for key,label in roles.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select></label></div><button>创建</button></form></section>
+<div class="table"><table><thead><tr><th>登录名</th><th>名称</th><th>角色</th><th>状态</th><th>操作</th></tr></thead><tbody>
+{% for u in accounts %}<tr><td>{{ u.login_name }}</td><td>{{ u.display_name }}</td><td>{{ roles[u.role] }}</td><td>{{ '启用' if u.enabled else '停用' }}</td><td>{% if u.id != g.user.id %}<form method="post">{{ csrf() }}<input type="hidden" name="id" value="{{ u.id }}"><button class="secondary" name="action" value="toggle">{{ '停用' if u.enabled else '启用' }}</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table></div>{% endblock %}

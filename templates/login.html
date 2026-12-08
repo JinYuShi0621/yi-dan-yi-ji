@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% from "macros.html" import csrf with context %}
+{% block content %}<section class="panel narrow"><h1>后台登录</h1><form method="post">{{ csrf() }}
+<label>登录名<input name="login_name" autocomplete="username" required></label>
+<label>密码<input name="password" type="password" autocomplete="current-password" required></label><button>登录</button></form></section>{% endblock %}
