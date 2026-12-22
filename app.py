@@ -186,7 +186,7 @@ def owned(aid):
 
 def render(view, **kwargs):
     return render_template(view + '.html', roles=ROLES, active=active,
-                           statuses=STATUSES, **kwargs)
+                           classroom=os.environ.get("YIDAN_CLASS")=="1", statuses=STATUSES, **kwargs)
 
 
 @app.get('/')
@@ -292,6 +292,8 @@ def manage(aid):
                     desc = field('description', 2000, False)
                     end = requested_time('end_at')
                     if item and (item['closed_at'] or now() >= item['start_at']):
+                        if end[:16] == item['end_at'][:16]:
+                            end = item['end_at']
                         if end < item['end_at'] or (item['closed_at'] and end != item['end_at']):
                             raise ValueError('活动开始后只允许延长结束时间，提前关闭的活动不能重开。')
                         if item['end_at'] <= now() and end != item['end_at']:
@@ -669,7 +671,18 @@ def report(aid):
     if request.args.get('export') == '1':
         return excel(orders, pieces, total, groups, detail, counts, group)
     peak = max((v[1] for v in groups.values()), default=1)
-    return render('report', item=item, peak=peak, counts=counts, groups=groups, detail=detail,
+    from collections import Counter
+    daily = Counter(r[2][:10] for r in detail)
+    trend = []
+    if daily:
+        first, last = [datetime.fromisoformat(x) for x in (min(daily),max(daily))]
+        step = max(1, ((last-first).days+30)//30)
+        for offset in range(0,(last-first).days+1,step):
+            left = first + timedelta(days=offset)
+            right = min(last,left + timedelta(days=step-1))
+            label = str(left.date()) + (' 至 '+str(right.date()) if right>left else '')
+            trend.append([label,sum(n for date,n in daily.items() if str(left.date())<=date<=str(right.date()))])
+    return render('report', trend=trend, split=Counter(r[1] for r in detail).most_common(), item=item, peak=peak, counts=counts, groups=groups, detail=detail,
                   orders=orders, pieces=pieces, total=total, filters=filters,
                   group=group, channels=catalog(aid)[0])
 

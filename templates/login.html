@@ -1,4 +1,5 @@
 {% extends "base.html" %}{% from "macros.html" import csrf with context %}
-{% block content %}<section class="panel narrow"><h1>后台登录</h1><form method="post">{{ csrf() }}
-<label>登录名<input name="login_name" autocomplete="username" required></label>
-<label>密码<input name="password" type="password" autocomplete="current-password" required></label><button>登录</button></form></section>{% endblock %}
+{% block content %}<div class="login"><div><img src="/static/art.svg" width="100%" alt=""><h2>一单一计 · 协作工作台</h2><p>管理活动、核验订单、追踪统计结果</p></div>
+<section><h1>后台登录</h1>{% if classroom %}<p>点击角色填入演示账号，统一密码 DemoOnly2026</p><div class="actions">{% for key,name in [('manager','活动管理'),('reviewer1','审核员甲'),('reviewer2','审核员乙'),('admin','系统管理')] %}<button class="secondary" data-login="{{key}}">{{name}}</button>{% endfor %}</div>{% endif %}
+<form method="post">{{ csrf() }}<label>登录名<input name="login_name" autocomplete="username" required></label>
+<label>密码<input name="password" type="password" autocomplete="current-password" required></label><button class="wide">登录　→</button></form></section></div>{% endblock %}

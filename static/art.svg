@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300">
+<defs>
+<linearGradient id="blue"><stop stop-color="#739bff"/><stop offset=".24" stop-color="#bedaff"/><stop offset=".62" stop-color="#81abff"/><stop offset="1" stop-color="#4670ea"/></linearGradient>
+<linearGradient id="white"><stop stop-color="#d5e1ff"/><stop offset=".24" stop-color="#fff"/><stop offset=".74" stop-color="#eff6ff"/><stop offset="1" stop-color="#b5caff"/></linearGradient>
+<linearGradient id="yellow"><stop stop-color="#ffb53d"/><stop offset=".38" stop-color="#ffe598"/><stop offset="1" stop-color="#ffab32"/></linearGradient>
+<filter id="shadow" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="2" dy="12" stdDeviation="9" flood-color="#1336aa" flood-opacity=".28"/></filter>
+<path id="star" d="M0 -17Q1 -2 16 0Q1 2 0 17Q-1 2 -16 0Q-1 -2 0 -17" fill="#ffdc76"/>
+</defs>
+<g fill="none" stroke="white" opacity=".35" transform="rotate(-18 246 161)"><ellipse cx="246" cy="161" rx="222" ry="87"/><ellipse cx="246" cy="161" rx="210" ry="100"/></g>
+<use href="#star" x="59" y="100"/><use href="#star" x="406" y="175"/><use href="#star" x="241" y="35"/>
+<g filter="url(#shadow)" transform="translate(229 49) rotate(12 80 97)">
+<path fill="url(#white)" d="M0 18Q0 0 17 0H146Q163 0 163 18V190l-16 -10 -17 10 -16 -10 -16 10 -16 -10 -16 10 -16 -10 -17 10 -17 -10 -16 10Z"/>
+<g stroke-linecap="round" stroke-width="10"><path stroke="#6386f5" d="M24 32h50"/><path stroke="#c1d5ff" d="M24 60h105M24 82h73M24 104h93"/></g>
+<path stroke="#98b5ef" stroke-dasharray="5 4" stroke-width="2" d="M16 127H146"/><path stroke="#6082ed" stroke-width="18" stroke-dasharray="3 3 6 3 2 5" d="M22 151h76"/>
+</g>
+<g transform="translate(90 65) rotate(-12 70 96)" filter="url(#shadow)">
+<path d="M105 52H143Q166 52 162 79L154 122Q151 137 116 137" stroke="url(#blue)" fill="none" stroke-width="17"/>
+<rect x="19" y="28" width="111" height="167" rx="26" fill="url(#white)"/>
+<rect x="13" y="16" width="123" height="39" rx="15" fill="url(#blue)"/>
+<ellipse cx="74" cy="18" rx="59" ry="9" fill="#c5e1ff"/>
+<rect x="46" width="56" height="21" rx="10" fill="url(#blue)"/>
+<circle cx="75" cy="115" r="32" fill="url(#yellow)"/>
+<path d="M62 110v4m25 -4v4m-21 10q9 10 18 0" stroke="#78422f" stroke-linecap="round" stroke-width="4" fill="none"/>
+</g>
+<g transform="translate(349 218)" filter="url(#shadow)"><circle r="44" fill="#8affde"/><circle r="39" fill="#12c9a2"/><path d="M-18 0l12 12 25 -26" fill="none" stroke="#fff" stroke-linejoin="round" stroke-linecap="round" stroke-width="10"/></g>
+</svg>

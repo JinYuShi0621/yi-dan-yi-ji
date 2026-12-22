@@ -1,12 +1,17 @@
-{% extends "base.html" %}
-{% block content %}
-<section class="hero"><h1>代言产品晒单核验与统计</h1><p>提交订单凭证，查询审核进度。</p></section>
-{% if g.user %}
-<section class="panel"><h2>后台工作台</h2>
-{% if g.user.role == 'admin' %}<a class="button" href="{{ url_for('accounts') }}">管理后台账号</a>
-{% elif g.user.role == 'manager' %}<a class="button" href="{{ url_for('manage') }}">新建活动</a>
-<div class="grid">{% for a in staff_list if a.owner_id == g.user.id %}<article><h3>{{ a.name }}</h3><div class="actions"><a href="{{ url_for('manage',aid=a.id) }}">活动设置</a><a href="{{ url_for('report',aid=a.id) }}">统计报表</a></div></article>{% endfor %}</div>
-{% else %}<div class="grid">{% for a in staff_list if a.id in reviewer_activities %}<article><h3>{{ a.name }}</h3><a href="{{ url_for('queue',aid=a.id) }}">打开审核队列</a></article>{% else %}<p>暂无已分配的活动。</p>{% endfor %}</div>{% endif %}
-</section>{% endif %}
-<h2>开放中的活动</h2><div class="grid">{% for a in activities %}<article><h3>{{ a.name }}</h3><p>{{ a.description }}</p><div class="actions"><a class="button" href="{{ url_for('submit',aid=a.id) }}">提交晒单</a><a href="{{ url_for('status',aid=a.id) }}">查询状态</a></div></article>{% else %}<p>当前没有开放活动。已有订单可使用原活动的查询链接。</p>{% endfor %}</div>
+{% extends "base.html" %}{% block content %}
+{% if not g.user %}
+<section class="hero"><div><b>一单一计　 /　 晒单中心</b><h1>每一份支持，都算数。</h1><p>一笔订单只计一次，多件商品分别统计。</p>
+<a class="button" href="#list">选择活动　↓</a></div><img src="/static/art.svg" alt=""></section>
+<div class="steps">{% for title,desc in [('选择活动','确认商品与购买渠道'),('提交凭证','填写订单并上传截图'),('查询进度','保存凭证，跟进审核结果')] %}<div><i>0{{loop.index}}</i><span><b>{{title}}</b><small>{{desc}}</small></span></div>{% endfor %}</div>
+{% else %}
+<div class="row"><h1>{{ roles[g.user.role] }}工作台</h1>{% if g.user.role=='manager' %}<a class="button" href="/manage">＋ 新建活动</a>{% endif %}</div>
+{% if g.user.role=='admin' %}<article><a class="button" href="/accounts">管理后台账号　→</a></article>{% else %}
+<div class="grid">{% for a in staff_list if (g.user.role=='manager' and a.owner_id==g.user.id) or a.id in reviewer_activities %}
+<article><span class="badge">{{ '收集中' if active(a) else '未开放' }}</span><h2>{{ a.name }}</h2><p>{{a.description}}</p><div class="actions">
+{% if g.user.role=='manager' %}<a class="button" href="/report/{{a.id}}">统计报表　→</a><a href="/manage/{{a.id}}">活动设置</a>{% else %}<a class="button" href="/review/{{a.id}}">进入审核队列　→</a>{% endif %}</div></article>{% else %}<p>当前暂无活动</p>{% endfor %}</div>{% endif %}
+{% endif %}
+<div class="row" id="list"><h2>进行中的活动　<small>{{activities|length}} 个活动</small></h2><small>无需注册即可晒单</small></div>
+<div class="grid">{% for a in activities %}<article class="campaign"><div class="row"><span class="badge">●　进行中</span><small>截止 {{a.end_at[:16]|replace('T',' ')}}</small></div>
+<h2>{{a.name}}</h2><p>{{a.description}}</p><div class="actions"><a class="button" href="/a/{{a.id}}">提交晒单　→</a><a class="button secondary" href="/a/{{a.id}}/status">查询进度</a></div></article>
+{% else %}<p>当前没有开放活动，请通过原活动链接查询。</p>{% endfor %}</div>
 {% endblock %}
